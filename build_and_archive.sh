@@ -50,7 +50,7 @@ if [ "$MODE" = "archive" ]; then
         done; sleep 5; done ) &
     WATCHDOG=$!
     trap 'kill $WATCHDOG 2>/dev/null || true' EXIT
-    xcodebuild -scheme InputConfig \
+    xcodebuild -target InputConfig \
         -configuration Release \
         -destination 'generic/platform=macOS' \
         -skipPackagePluginValidation \
@@ -98,7 +98,7 @@ elif [ "$MODE" = "install" ]; then
     # rebuilds, so the user grants once and it sticks instead of re-prompting
     # for a fresh DerivedData build every time.
     echo "=== Building InputConfig (Release) for install ==="
-    xcodebuild -scheme InputConfig \
+    xcodebuild -target InputConfig \
         -configuration Release \
         -destination 'generic/platform=macOS' \
         -skipPackagePluginValidation \
@@ -131,7 +131,7 @@ else
     [ "$MODE" = "release" ] && CONFIG="Release"
 
     echo "=== Building InputConfig ($CONFIG) ==="
-    xcodebuild -scheme InputConfig \
+    xcodebuild -target InputConfig \
         -configuration "$CONFIG" \
         -destination 'generic/platform=macOS' \
         -skipPackagePluginValidation \
