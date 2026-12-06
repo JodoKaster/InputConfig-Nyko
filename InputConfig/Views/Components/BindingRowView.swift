@@ -224,7 +224,11 @@ struct BindingRowView: View {
     /// The input columns grow with Text Size, so everything placed from
     /// them takes the same scale.
     static func inputBoxWidth(scale: CGFloat) -> CGFloat {
-        (54 + 116 + 124 + 130) * max(1, scale) + 8 * 3 + boxPadH * 2
+        // Broken into typed lets: the one-line mix of Int literals and
+        // CGFloats timed out the type checker.
+        let columns: CGFloat = 54 + 116 + 124 + 130
+        let scaled: CGFloat = columns * max(1, scale)
+        return scaled + 8 * 3 + boxPadH * 2
     }
     static let arrowSlotWidth: CGFloat = 24 + 8 * 2
     /// The trailing action buttons plus the row's own right padding.
