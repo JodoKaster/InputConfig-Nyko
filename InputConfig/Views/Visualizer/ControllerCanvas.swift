@@ -141,7 +141,7 @@ struct ControllerCanvas: View {
 
     /// One band of the drawing (the top edge, the face, the back), fitted
     /// to the controls it draws: its height is only the span they cover.
-    private struct Band {
+    struct Band {
         let face: LayoutFace
         let controls: [PlacedControl]
         /// The face's full height over the canvas width, as the layout was
@@ -235,7 +235,7 @@ struct ControllerCanvas: View {
     /// The drawing's layout for one pass: whether there is a key, its column
     /// width, the bands, where they sit, and the height over the width. The
     /// view and the checks in KeyLayoutTests both use it.
-    private struct Metrics {
+    struct Metrics {
         let keyed: Bool
         let kf: CGFloat
         let bands: [Band]
@@ -2097,7 +2097,8 @@ extension ControllerCanvas {
     /// so a press, a stick moving and a return visit look it up instead of
     /// laying the drawing out again (the bands were worked out four times a
     /// frame, every caption about five).
-    private final class FrozenLayer {
+        // Internal: frozen and frozenLayer are internal, so the types they expose must be too.
+    final class FrozenLayer {
         let metrics: Metrics
         let words: [String: String]
         let crowded: Set<String>
@@ -2120,11 +2121,11 @@ extension ControllerCanvas {
     }
 
     /// A drawing size: the width, and the height the key is laid out for.
-    private struct SizeKey: Hashable { let width: CGFloat; let height: CGFloat }
+    struct SizeKey: Hashable { let width: CGFloat; let height: CGFloat }
 
     /// One size of a layer: every drawn control's frame and the key's
     /// lines, as worked out at that size (`active` as when made).
-    private struct Sized {
+    struct Sized {
         let frames: [String: CGRect]
         let entries: [KeyEntry]
     }
