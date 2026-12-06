@@ -16,18 +16,24 @@ extension HIDFixtureCorpus {
                    citation: HIDFixture.Citation(source: "gp2040ce/SwitchDescriptors.h; SDLGameControllerDBData Hori Pokken row", locator: locator, date: "2026-10-20"))
     }
 
-    static let sim: [HIDFixture] = simWheels + [
+    // Split in two so the type checker sees two small array literals
+    // instead of one large one (it timed out on the combined literal).
+    private static let simGP2040First: [HIDFixture] = [
         gpSwitch("gp2040.switch.rest", [0x00, 0x00, 0x08, 0x80, 0x80, 0x80, 0x80, 0x00],
                  [.buttonAbsent(0), .buttonAbsent(11), .hat(0, x: 0, y: 0), .axis(0, 0, tolerance: 0.01), .axis(3, 0, tolerance: 0.01)], "SW-1"),
         gpSwitch("gp2040.switch.everything", [0xFF, 0x3F, 0x02, 0xFF, 0xFF, 0xFF, 0xFF, 0x00],
                  (0...12).map { .button($0, 1) } + [.button(14, 1), .hat(0, x: 1, y: 0),
                   .axis(0, 1, tolerance: 0.01), .axis(1, 1, tolerance: 0.01), .axis(2, 1, tolerance: 0.01), .axis(3, 1, tolerance: 0.01)],
                  "SW-2: Y B A X L R ZL ZR minus plus L3 R3 Home Capture; the row names the first ten, the completion adds L3 11, R3 12, Home 10, Capture 14; the sticks the row never names take slots 0 to 3"),
+    ]
+    private static let simGP2040Second: [HIDFixture] = [
         gpSwitch("gp2040.switch.vendorbyte", [0x00, 0x00, 0x08, 0x80, 0x80, 0x80, 0x80, 0xFF],
                  [.buttonAbsent(0), .buttonAbsent(22), .axis(0, 0, tolerance: 0.01)], "SW-3: the vendor byte is nothing"),
         gpSwitch("gp2040.switch.leftstick.down", [0x00, 0x00, 0x08, 0x80, 0xFF, 0x80, 0x80, 0x00],
                  [.axis(1, 1, tolerance: 0.01), .axis(0, 0, tolerance: 0.01)], "Y 0xFF is down, positive in the app"),
     ]
+
+    static let sim: [HIDFixture] = simWheels + simGP2040First + simGP2040Second
 
     /// hid-lg.c momo2_rdesc_fixed: the kernel's fixed MOMO Racing descriptor
     /// (X 10 bit, 10 buttons, vendor bits, vendor byte 3, Y gas byte 4, Z
