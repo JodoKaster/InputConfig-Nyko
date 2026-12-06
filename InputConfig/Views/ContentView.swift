@@ -456,12 +456,10 @@ struct ContentView: View {
     /// sheet during the "example presets" tutorial step.
     @State var tutorialFeatureSpotlight: FeatureDemoKind?
 
-    var body: some View {
-        let _ = LaunchSignpost.once("ContentView.body")
-        #if DEBUG
-        let _ = BodyRuns.note("ContentView")
-        let _ = BodyRuns.printChangesIfAsked() ? Self._printChanges() : ()
-        #endif
+    // Split from `body` so the type-checker sees three shorter
+    // modifier chains instead of one ~400-line chain that was unable
+    // to type-check in reasonable time. No behaviour changed.
+    private var splitView: some View {
         NavigationSplitView {
             // The sidebar reads the selection (the List, each row's
             // highlight): it re-runs on a switch, as before; this body no
@@ -540,6 +538,10 @@ struct ContentView: View {
         // layers) instead of one flat solid fill. Set once at the root; the
         // environment value propagates into every sheet and popover too.
         .symbolRenderingMode(.hierarchical)
+    }
+
+    private var sheetsView: some View {
+        splitView
         .alert("Accessibility access needed", isPresented: $showAccessibilityAlert) {
             Button("Open Accessibility Settings") { accessibility.requestAccess() }
             Button("Not Now", role: .cancel) { }
@@ -607,6 +609,15 @@ struct ContentView: View {
             anchors: $tutorialAnchors,
             onTutorialEnded: handleTutorialEnded
         ))
+    }
+
+    var body: some View {
+        let _ = LaunchSignpost.once("ContentView.body")
+        #if DEBUG
+        let _ = BodyRuns.note("ContentView")
+        let _ = BodyRuns.printChangesIfAsked() ? Self._printChanges() : ()
+        #endif
+        sheetsView
         // Each sheet only when none is up: a second sheet does not show,
         // and its flag left set kept every later sheet from opening.
         .onReceive(NotificationCenter.default.publisher(for: .inputConfigShowStats)) { _ in
@@ -750,57 +761,7 @@ struct ContentView: View {
             // included, on each update to work out the window's limits.
             .glassBackground()
         }
-        .onAppear {
-            LaunchSignpost.once("ContentView.onAppear")
-            // Hand the menu bar a way to reopen this window after it closes.
-            MenuBarController.shared.openMainScene = { [openWindow] in openWindow(id: "main") }
-            presetStore.reseedExamplePresets()
-            // Proactively explain + offer Accessibility on launch if it isn't
-            // granted, since macOS doesn't always surface its own prompt and
-            // the app's mappings can't fire without it.
-            accessibility.refresh()
-            // First launch: the welcome first, then the permission ask
-            // follows from its button. Later launches: the permission ask
-            // alone, if it is still needed.
-            // The welcome is for new installs. Someone updating from a version
-            // before it existed got the welcome and What's New at once.
-            // An upgrade is told by the version last seen: an older one, or
-            // none at all on an install from before What's New existed. The
-            // folder's age alone skipped the welcome for a new user who quit
-            // before finishing it and came back ten minutes later, since a
-            // first run stores this version straight away.
-            // A menu bar Settings or New Preset that recreated this window.
-            // Not over What's New, which is the sheet when it was asked
-            // first; the menu's Settings or About is asked again later.
-            if MenuBarController.takePendingMainAction(.settings), !showingWhatsNew { settingsSheetTab = .general }
-            if MenuBarController.takePendingMainAction(.about), !showingWhatsNew { settingsSheetTab = .about }
-            takePendingSheets()
-            var openedEditor = false
-            if MenuBarController.takePendingMainAction(.newPreset), editingPreset == nil, !anotherSheetIsUp, !simpleView {
-                createNewPreset()
-                openedEditor = true
-            }
-            let upgrading = lastSeenVersion.isEmpty
-                ? Self.looksLikeExistingInstall
-                : lastSeenVersion != Self.currentShortVersion
-            if !welcomeIntroSeen && upgrading {
-                welcomeIntroSeen = true
-            }
-            // anotherSheetIsUp covers Settings, an opened file's review and
-            // a sheet asked for from the menu bar (takePendingSheets): two
-            // sheets asked at once, one never showed.
-            if openedEditor || anotherSheetIsUp || OpenedPresetFiles.hasPending {
-                // The editor or an opened file's review is the sheet this
-                // time; the intros wait.
-            } else if upgrading {
-                // What's New is the sheet; the Accessibility intro follows
-                // when it closes (afterWhatsNew).
-            } else if !welcomeIntroSeen {
-                showingWelcomeIntro = true
-            } else if !accessibility.isTrusted && !suppressAccessibilityIntro {
-                showingAccessibilityIntro = true
-            }
-        }
+        .onAppear(perform: handleContentAppear)
         // The close hook drops What's New too; its state lives here, not
         // in the hook modifier. A modifier rather than one more closure on
         // this chain, which the type-checker could not finish.
@@ -858,6 +819,70 @@ struct ContentView: View {
         ))
         .debugFakeController(controllerService)
         .debugCaptureSheets()
+    }
+
+
+    /// What the main window does when it appears (first launch,
+    /// menu-bar actions, What's New / welcome / Accessibility intros).
+    /// Extracted from `body`: the whole .onAppear closure timed out the
+    /// type checker as part of the body's modifier chain; as its own
+    /// function its statements are type-checked independently.
+    private func handleContentAppear() {
+        LaunchSignpost.once("ContentView.onAppear")
+        // Hand the menu bar a way to reopen this window after it closes.
+        MenuBarController.shared.openMainScene = { [openWindow] in openWindow(id: "main") }
+        presetStore.reseedExamplePresets()
+        // Proactively explain + offer Accessibility on launch if it isn't
+        // granted, since macOS doesn't always surface its own prompt and
+        // the app's mappings can't fire without it.
+        accessibility.refresh()
+        // First launch: the welcome first, then the permission ask
+        // follows from its button. Later launches: the permission ask
+        // alone, if it is still needed.
+        // The welcome is for new installs. Someone updating from a version
+        // before it existed got the welcome and What's New at once.
+        // An upgrade is told by the version last seen: an older one, or
+        // none at all on an install from before What's New existed. The
+        // folder's age alone skipped the welcome for a new user who quit
+        // before finishing it and came back ten minutes later, since a
+        // first run stores this version straight away.
+        // A menu bar Settings or New Preset that recreated this window.
+        // Not over What's New, which is the sheet when it was asked
+        // first; the menu's Settings or About is asked again later.
+        if MenuBarController.takePendingMainAction(.settings), !showingWhatsNew { settingsSheetTab = .general }
+        if MenuBarController.takePendingMainAction(.about), !showingWhatsNew { settingsSheetTab = .about }
+        takePendingSheets()
+        var openedEditor = false
+        if MenuBarController.takePendingMainAction(.newPreset), editingPreset == nil, !anotherSheetIsUp, !simpleView {
+            createNewPreset()
+            openedEditor = true
+        }
+        // Stated as if/else with an explicit Bool: the ternary form
+        // timed out the type checker.
+        let upgrading: Bool
+        if lastSeenVersion.isEmpty {
+            upgrading = Self.looksLikeExistingInstall
+        } else {
+            upgrading = lastSeenVersion != Self.currentShortVersion
+        }
+        if !welcomeIntroSeen && upgrading {
+            welcomeIntroSeen = true
+        }
+        // anotherSheetIsUp covers Settings, an opened file's review and
+        // a sheet asked for from the menu bar (takePendingSheets): two
+        // sheets asked at once, one never showed.
+        if openedEditor || anotherSheetIsUp || OpenedPresetFiles.hasPending {
+            // The editor or an opened file's review is the sheet this
+            // time; the intros wait.
+        } else if upgrading {
+            // What's New is the sheet; the Accessibility intro follows
+            // when it closes (afterWhatsNew).
+        } else if !welcomeIntroSeen {
+            showingWelcomeIntro = true
+        } else if !accessibility.isTrusted && !suppressAccessibilityIntro {
+            showingAccessibilityIntro = true
+        }
+
     }
 
     /// Fired by the global keyboard shortcut. If a preset is currently active,
