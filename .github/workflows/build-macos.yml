@@ -78,10 +78,14 @@ jobs:
       - name: Find the built app
         id: find-app
         run: |
-          APP=$(find ~/Library/Developer/Xcode/DerivedData/InputConfig-*/Build/Products/Release -name "InputConfig.app" -maxdepth 1 2>/dev/null | head -1)
+          # -target builds put the app in ./build/Release, not DerivedData.
+          APP=$(find ./build/Release -name "InputConfig.app" -maxdepth 1 2>/dev/null | head -1)
           if [ -z "$APP" ]; then
-            echo "ERROR: InputConfig.app not found in DerivedData"
-            find ~/Library/Developer/Xcode/DerivedData -name "InputConfig.app" -maxdepth 4 2>/dev/null || true
+            APP=$(find ~/Library/Developer/Xcode/DerivedData/InputConfig-*/Build/Products/Release -name "InputConfig.app" -maxdepth 1 2>/dev/null | head -1)
+          fi
+          if [ -z "$APP" ]; then
+            echo "ERROR: InputConfig.app not found in ./build/Release or DerivedData"
+            find ./build ~/Library/Developer/Xcode/DerivedData -name "InputConfig.app" -maxdepth 4 2>/dev/null || true
             exit 1
           fi
           echo "app=$APP" >> "$GITHUB_OUTPUT"

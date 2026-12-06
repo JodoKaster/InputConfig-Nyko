@@ -131,13 +131,24 @@ else
     [ "$MODE" = "release" ] && CONFIG="Release"
 
     echo "=== Building InputConfig ($CONFIG) ==="
+    # Unsigned build (cloud / CI): the CODE_SIGNING_ALLOWED env var alone
+    # does NOT reach xcodebuild, so pass it as a build setting, or Xcode
+    # still looks for a provisioning profile for com.inputconfig.app
+    # and fails with "No profiles ... were found".
     xcodebuild -target InputConfig \
         -configuration "$CONFIG" \
         -destination 'generic/platform=macOS' \
         -skipPackagePluginValidation \
+        CODE_SIGNING_ALLOWED=NO \
+        CODE_SIGN_IDENTITY="" \
+        CODE_SIGNING_REQUIRED=NO \
         build
 
-    APP=$(find ~/Library/Developer/Xcode/DerivedData/InputConfig-*/Build/Products/$CONFIG -name "InputConfig.app" -maxdepth 1 2>/dev/null | head -1)
+    # -target builds put the app in ./build/$CONFIG, not DerivedData.
+    APP=$(find ./build/$CONFIG -name "InputConfig.app" -maxdepth 1 2>/dev/null | head -1)
+    if [ -z "$APP" ]; then
+      APP=$(find ~/Library/Developer/Xcode/DerivedData/InputConfig-*/Build/Products/$CONFIG -name "InputConfig.app" -maxdepth 1 2>/dev/null | head -1)
+    fi
     if [ -n "$APP" ]; then
         echo "=== Build complete: $APP ==="
         echo "Run: open \"$APP\""
