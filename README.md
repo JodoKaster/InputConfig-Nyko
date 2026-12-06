@@ -1,3 +1,20 @@
+# InputConfig — Nyko Wireless Core fork
+
+A fork of [InputConfig by ryleighnewman](https://github.com/ryleighnewman/InputConfig) (v1.11) with one fix: the **Nyko Wireless Core controller** (VID 0x1949, PID 0x0402, firmware 1.1.11) works correctly.
+
+**What this fork changes**
+- The right stick (axes 4 and 5) is decoded bipolar, centred at 0, swinging −1 to +1 — before, it sat at 0.50 at rest and only moved one way.
+- The triggers no longer hold buttons 6/7 down at rest.
+- Nothing else is changed in behaviour; all credit for InputConfig goes to the original project.
+
+**Download**
+- Get the built app from the [Releases page](../../releases) — `InputConfig-Nyko.app.zip`. It is unsigned, so on first launch right-click the app and choose Open, then grant Accessibility and Input Monitoring when asked.
+
+**Build it yourself**
+- See `README-BUILD.md` in this repo for the GitHub Actions build (the workflow builds it in the cloud, no Xcode needed locally). The Nyko patch itself is `inputconfig-tier-a.patch`.
+
+---
+
 # InputConfig: free controller mapper for Mac
 
 ![Turn literally anything into your Mac's input](Marketing/posters/01-hero.jpg)
