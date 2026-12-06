@@ -16,7 +16,8 @@ extension BindingRowView {
                                              ("output", binding.outputs.first.map { outputMenuTitle($0) } ?? "")])
         }
         #endif
-        return VStack(alignment: .leading, spacing: 0) {
+        // Split from the return chain below: the whole rowBody expression timed out the type checker.
+        let card = VStack(alignment: .leading, spacing: 0) {
             primaryRow
             chassisTapDisclaimer
 
@@ -68,6 +69,7 @@ extension BindingRowView {
         )
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .contentShape(Rectangle())
+        return card
         .debugExpandOptions($showAdvanced)
         .modifier(DebugToggleOptionsModifier(displayNumber: displayNumber, toggle: toggleOptions, adjustLive: { showDeadzoneCalibration = true }))
         .sheet(isPresented: $showDeadzoneCalibration) { deadzoneCalibrationSheet }
