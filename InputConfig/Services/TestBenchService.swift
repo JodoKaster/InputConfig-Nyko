@@ -1285,7 +1285,13 @@ final class TestBenchService: ObservableObject {
         let o6: [UInt8] = HIDFixture.parse("31 02 ff ff" + String(repeating: " 00", count: 70) + " 4c 7a ec 13")
         record(cat, "Access LED O6 dismiss frame", pass: S.ledDismissReport() == o6)
         let sweep = S.ledReport(rgb: nil, player: 0, profileLEDMode: 3)
-        let forbiddenClear = [full, sweep].allSatisfy { $0[1] & 0x60 == 0 && $0[9] == 0 && $0.count == 32 }
+        // Broken into a typed closure: the one-line allSatisfy with
+        // $0 subscripts timed out the type checker.
+        let forbiddenClear = [full, sweep].allSatisfy { (report: [UInt8]) -> Bool in
+            let secondByte: UInt8 = report[1]
+            let tenthByte: UInt8 = report[9]
+            return secondByte & 0x60 == 0 && tenthByte == 0 && report.count == 32
+        }
         record(cat, "Access LED O7 forbidden bits never set", pass: forbiddenClear && ledBT.count == 78 && ledBT[10] == 0)
         record(cat, "Read commands", pass: S.readCommand(number: 0)[1] == 0x0F && S.readCommand(number: 1)[1] == 0x10
                && S.readCommand(number: 3)[1] == 0x12 && S.readCommand(number: 2).count == 64 && S.readCommand(number: 2)[0] == 0x60)
@@ -4242,11 +4248,18 @@ final class TestBenchService: ObservableObject {
             return expect.contains(.ignored) ? [] : ["decode returned nil"]
         }
         var out: [String] = []
-        let facts = ["ports": d.ports.keys.sorted().map { "\($0):\(portName(d.ports[$0]))" }.joined(separator: ","),
-                     "buttons": d.buttons.sorted().map(String.init).joined(separator: ","),
-                     "activeProfile": "\(d.activeProfile)",
-                     "mapped": (d.mapped?.buttons ?? [:]).filter { $0.value > 0.5 }.keys.sorted().map(String.init).joined(separator: ","),
-                     "hat": d.mapped.map { "\(Int($0.hat.x)),\(Int($0.hat.y))" } ?? "nil"]
+        // Built one key at a time: the five-entry dictionary literal,
+        // each value a chained expression, timed out the type checker.
+        var facts: [String: String] = [:]
+        facts["ports"] = d.ports.keys.sorted().map { "\($0):\(portName(d.ports[$0]))" }.joined(separator: ",")
+        facts["buttons"] = d.buttons.sorted().map(String.init).joined(separator: ",")
+        facts["activeProfile"] = "\(d.activeProfile)"
+        facts["mapped"] = (d.mapped?.buttons ?? [:]).filter { $0.value > 0.5 }.keys.sorted().map(String.init).joined(separator: ",")
+        facts["hat"] = d.mapped.map { "\(Int($0.hat.x)),\(Int($0.hat.y))" } ?? "nil"
+                     
+                     
+                     
+                     
         for e in expect {
             switch e {
             case .accessPort(let port, let device):
