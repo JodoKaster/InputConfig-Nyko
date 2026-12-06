@@ -54,16 +54,14 @@ jobs:
           ls /Applications/ | grep -i xcode || true
           xcodebuild -version || true
 
-      - name: Select Xcode 26
+      - name: Select Xcode (newest on the runner)
         run: |
-          # macos-26 ships several Xcode 26.x versions (26.0.1, 26.1.1,
-          # 26.2, 26.3, 26.4.1, 26.5, 26.6; default is the newest).
-          # Pin to 26.3 if it is there, otherwise keep the runner default.
-          if [ -d /Applications/Xcode_26.3.app ]; then
-            sudo xcode-select -s /Applications/Xcode_26.3.app
-          elif [ -d /Applications/Xcode.app ]; then
-            sudo xcode-select -s /Applications/Xcode.app
-          fi
+          # The 1.11 source fails to type-check on Xcode 26.1 / 26.3
+          # (ambiguous CGFloat/Double cos/sin/*, and type-check timeouts
+          # in big SwiftUI views). Use the runner's newest Xcode
+          # (/Applications/Xcode.app, currently 26.6) instead of pinning 26.3.
+          ls /Applications/ | grep -i xcode || true
+          sudo xcode-select -s /Applications/Xcode.app
           xcodebuild -version
           swiftc --version
 
