@@ -1,0 +1,282 @@
+diff --git a/InputConfig.xcodeproj/project.pbxproj b/InputConfig.xcodeproj/project.pbxproj
+index bfac6a3..fc30d57 100644
+--- a/InputConfig.xcodeproj/project.pbxproj
++++ b/InputConfig.xcodeproj/project.pbxproj
+@@ -89,6 +89,7 @@
+ 		12F586F001E7C3D2B8750E19 /* DebugLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD0D3A62AD97DC81F3FF52B /* DebugLogView.swift */; };
+ 		1D832C989E14A5A9DE291597 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8038B8B7970BB4B800991EE0 /* GameController.framework */; };
+ 		1F7C4BE8694DBEA3E836AF50 /* InputEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9953EE66C8AB92001E3C8F60 /* InputEvent.swift */; };
++		E5B81B6A1DDD44DDBF703769 /* NykoWirelessCoreOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60A657D970F7464385805E9E /* NykoWirelessCoreOverride.swift */; };
+ 		306FAA3C20CF616DF8599590 /* BindingRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D97FA28EE21F9D6A4DA2907A /* BindingRowView.swift */; };
+ 		3501D77D98DA73834FBEFB69 /* HIDLightController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1008D4FE7819632F4C378FD /* HIDLightController.swift */; };
+ 		35903CFFA9BFF5EB883BA3E8 /* JoystickGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B1284DBD0DABB5A3E83845C /* JoystickGroupView.swift */; };
+@@ -377,6 +378,7 @@
+ 		86B1CDE4228157DC93E5DAF3 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+ 		8C2207F21589E350202E2A6D /* Preset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preset.swift; sourceTree = "<group>"; };
+ 		9953EE66C8AB92001E3C8F60 /* InputEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputEvent.swift; sourceTree = "<group>"; };
++		60A657D970F7464385805E9E /* NykoWirelessCoreOverride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NykoWirelessCoreOverride.swift; sourceTree = "<group>"; };
+ 		9A55F49CC8E2B40BD0376ED9 /* ScanOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanOverlayView.swift; sourceTree = "<group>"; };
+ 		9B1284DBD0DABB5A3E83845C /* JoystickGroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JoystickGroupView.swift; sourceTree = "<group>"; };
+ 		BE8981CECF9EBD9AEE039496 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+@@ -592,6 +594,7 @@
+ 				6DA902FFED300FE1E3BFCCD4 /* ScreenTextWatch.swift */,
+ 				0DCA62B913A3EF4EAB7702E0 /* ScreenPixelWatch.swift */,
+ 				9953EE66C8AB92001E3C8F60 /* InputEvent.swift */,
++				60A657D970F7464385805E9E /* NykoWirelessCoreOverride.swift */,
+ 				D9AFC638DF7D9B649E63CD4D /* KeyCodeMap.swift */,
+ 				FB2001SCAFFOLD000001 /* ControllerScaffold.swift */,
+ 				FB2001BUTTONNAMES001 /* ButtonNames.swift */,
+@@ -1253,6 +1256,7 @@
+ 				FB10010002HELPGUIDES00001 /* HelpGuides.swift in Sources */,
+ 				FB10010003HELPVIEW0000001 /* HelpGuideView.swift in Sources */,
+ 				1F7C4BE8694DBEA3E836AF50 /* InputEvent.swift in Sources */,
++				E5B81B6A1DDD44DDBF703769 /* NykoWirelessCoreOverride.swift in Sources */,
+ 				CE610649378750D0BCCD4169 /* InputSimulator.swift in Sources */,
+ 				DFB21A4556458137C0DB216D /* InputConfigMain.swift in Sources */,
+ 				35903CFFA9BFF5EB883BA3E8 /* JoystickGroupView.swift in Sources */,
+diff --git a/InputConfig/Models/InputEvent.swift b/InputConfig/Models/InputEvent.swift
+index f1280a1..d8e938b 100644
+--- a/InputConfig/Models/InputEvent.swift
++++ b/InputConfig/Models/InputEvent.swift
+@@ -400,8 +400,14 @@ enum AxisDirection: String, Codable, CaseIterable, Identifiable {
+ }
+ 
+ extension InputEvent {
+-    /// Axis 4 and 5 are the triggers.
+-    static func isTriggerAxis(_ index: Int) -> Bool { index == 4 || index == 5 }
++    /// Axis 4 and 5 are the triggers — except on the Nyko Wireless Core
++    /// (1949:0402), where they are the right stick: see
++    /// NykoWirelessCoreOverride. The flag is set while that pad is
++    /// connected; the engine itself reads each slot's layout plan, so
++    /// this only opens the editor's direction choices for those axes.
++    static func isTriggerAxis(_ index: Int) -> Bool {
++        (index == 4 || index == 5) && !NykoWirelessCoreOverride.active
++    }
+ 
+     /// A trigger reads 0 to 1. A minus row on it never fires, and one with
+     /// no direction rests a CC at 64 and a followed volume at half, where
+diff --git a/InputConfig/Models/NykoWirelessCoreOverride.swift b/InputConfig/Models/NykoWirelessCoreOverride.swift
+new file mode 100644
+index 0000000..dc7132a
+--- /dev/null
++++ b/InputConfig/Models/NykoWirelessCoreOverride.swift
+@@ -0,0 +1,57 @@
++import Foundation
++
++/// Tier A override for the Nyko Wireless Core in Android mode (Home + A).
++///
++/// The pad reports as vendor 0x1949, product 0x0402, firmware 1.1.11,
++/// Bluetooth address 98:B6:E9:73:0B:FB, product name "Pro Controller".
++/// Those IDs match the SDL GameControllerDB "Manba One" row (GUID
++/// 0300000049190000020400001b010000), whose trigger entries are
++/// `lefttrigger:a5, righttrigger:a4` — so SDL puts the pad's right stick
++/// on InputConfig slots 4 and 5, decoded unipolar (0 to 1, resting at
++/// 0.50), and the LT/RT mirror holds buttons 6 and 7 down at rest. The
++/// pad's real triggers are the unmapped axes that land on the extra
++/// slots 7 and 8, resting at -1.00 (a 0..1 trigger decoded bipolar).
++///
++/// The earlier 057E:2009 guess (a Switch Pro clone) was wrong: the Nyko
++/// presents as 1949:0402, which is why no Switch Pro row ever matched
++/// it. The override is keyed on vendor/product only. Firmware 1.1.11
++/// is recorded here for reference, not matched on: how macOS encodes
++/// it in the IOHID version number has not been confirmed, and SDL's
++/// row for these IDs carries version 0x011b. If the pad ever reports
++/// a second firmware, add a version check to `matches`.
++///
++/// Scope: Tier A only. Slots 4 and 5 decode bipolar and lose their
++/// trigger behaviour for this pad; the real triggers on slots 7 and 8
++/// are left alone (their ranges are unconfirmed), and the editor still
++/// names 4 and 5 "Left trigger"/"Right trigger".
++enum NykoWirelessCoreOverride {
++
++    /// Vendor and product IDs, from the pad itself (Settings > Devices).
++    static let vendorID: Int32 = 0x1949
++    static let productID: Int32 = 0x0402
++
++    /// Firmware as reported on Luke's pad. Recorded, not matched on (see above).
++    static let firmwareVersion = "1.1.11"
++
++    /// The slots that are the right stick on this pad, not triggers.
++    static let rightStickSlots: Set<Int> = [4, 5]
++
++    static func matches(vendorID: Int32, productID: Int32) -> Bool {
++        vendorID == Self.vendorID && productID == Self.productID
++    }
++
++    static func matches(mapping: SDLGameControllerDB.Mapping) -> Bool {
++        matches(vendorID: mapping.vendorID, productID: mapping.productID)
++    }
++
++    /// Live while a matching pad is connected in this session. Set when
++    /// the pad is opened in RawHIDGamepadService, cleared when the last
++    /// matching pad is detached. The editor's direction and trigger
++    /// gates are static and carry no device, so they read this instead
++    /// of the layout. While it is set, a second pad's axes 4 and 5 also
++    /// offer "-" rows in the editor; those rows simply never fire on a
++    /// real trigger (its own layout still decodes it 0 to 1), and the
++    /// flag clears when the Nyko leaves. The engine never reads this
++    /// flag: it reads each slot's own layout plan.
++    nonisolated(unsafe) static var active = false
++}
+diff --git a/InputConfig/Services/GameControllerService.swift b/InputConfig/Services/GameControllerService.swift
+index 1a2bd97..aee4c89 100644
+--- a/InputConfig/Services/GameControllerService.swift
++++ b/InputConfig/Services/GameControllerService.swift
+@@ -2658,6 +2658,17 @@ class GameControllerService: ObservableObject {
+         return plan.reports.contains { $0.axes.contains { $0.index == index && $0.unipolar } }
+     }
+ 
++    /// Whether the raw-HID plan for this slot reads this axis -1 to 1
++    /// (a stick) rather than 0 to 1 (a trigger). No plan — a
++    /// GameController-framework pad, say — reads false, so its triggers
++    /// keep the old behaviour. The Nyko Wireless Core's axes 4 and 5
++    /// are bipolar in its plan, so they read true there.
++    func axisIsBipolar(slot: Int, index: Int) -> Bool {
++        guard let pad = rawHIDGamepadSlots[slot], case .generic(let layout)? = pad.profile?.layout,
++              let plan = layout.extended else { return false }
++        return plan.reports.contains { $0.axes.contains { $0.index == index && !$0.unipolar } }
++    }
++
+     /// Whether a group reads a controller: set to one, or Auto with
+     /// controller rows. Keyboard, mouse, MIDI and screen groups do not,
+     /// though they resolve to their own number.
+diff --git a/InputConfig/Services/MappingEngine.swift b/InputConfig/Services/MappingEngine.swift
+index 9f5e336..68b7484 100644
+--- a/InputConfig/Services/MappingEngine.swift
++++ b/InputConfig/Services/MappingEngine.swift
+@@ -5632,8 +5632,13 @@ class MappingEngine: ObservableObject {
+         if binding?.invertAxis == true { v = -v }
+         // Not on the trigger slots, which already read 0 to 1, nor on an
+         // axis the pad itself reads 0 to 1 (a Logitech wheel's clutch), which
+-        // then read half pressed at rest.
+-        if binding?.fullTravel == true, input.index != 4, input.index != 5,
++        // then read half pressed at rest. Axes 4 and 5 are the right stick
++        // on the Nyko Wireless Core (NykoWirelessCoreOverride), whose plan
++        // reads them bipolar: full travel applies there. A pad with no plan
++        // (GameController framework) keeps the old exclusion.
++        let triggerSlot = (input.index == 4 || input.index == 5)
++            && !controllerService.axisIsBipolar(slot: pollingReadSlot, index: input.index)
++        if binding?.fullTravel == true, !triggerSlot,
+            !controllerService.axisReadsOneWay(slot: pollingReadSlot, index: input.index) {
+             switch input.axisDirection {
+             case .positive: v = max(0, min(1, (v + 1) / 2))
+diff --git a/InputConfig/Services/RawHIDGamepadService.swift b/InputConfig/Services/RawHIDGamepadService.swift
+index e6c76d6..599e048 100644
+--- a/InputConfig/Services/RawHIDGamepadService.swift
++++ b/InputConfig/Services/RawHIDGamepadService.swift
+@@ -1579,6 +1579,16 @@ final class RawHIDGamepadService: ObservableObject {
+         let openResult = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
+         guard openResult == kIOReturnSuccess else { return false }
+ 
++        // Tier A (Nyko Wireless Core, 1949:0402): its axes 4 and 5 are the
++        // right stick, not triggers. The flag opens the editor's "-" rows
++        // for those axes while the pad is connected; the decode itself is
++        // fixed in SDLGameControllerDB.layout(), and the engine reads each
++        // slot's own layout plan.
++        if NykoWirelessCoreOverride.matches(vendorID: info.vendorID, productID: info.productID) {
++            NykoWirelessCoreOverride.active = true
++            ActivityLog.shared.info("Devices", "Nyko Wireless Core (1949:0402): axes 4 and 5 are the right stick, decoded bipolar")
++        }
++
+         sendStartupCommands(device, profile: profile, vendorID: info.vendorID, productID: info.productID)
+ 
+         // Player 1 of an SDL-matched multi-player adapter: the other
+@@ -1763,7 +1773,8 @@ final class RawHIDGamepadService: ObservableObject {
+ 
+         forcedKeys.remove(key)
+         awaitingGameController.remove(key)
+-        let closing = openDevices.removeValue(forKey: key)?.device
++        let removedPad = openDevices.removeValue(forKey: key)
++        let closing = removedPad?.device
+         let buf = reportBuffers.removeValue(forKey: key)
+         // On the report thread too: a report in flight there still reads the
+         // buffer, so it is freed only once the device is off that loop.
+@@ -1779,6 +1790,12 @@ final class RawHIDGamepadService: ObservableObject {
+         reportBufferSizes.removeValue(forKey: key)
+         connectedGamepads.removeAll { $0.id == key || portIDs.contains($0.id) }
+         unidentifiedDevices.removeAll { $0.id == key }
++        // Tier A (Nyko Wireless Core): the editor gates stop treating
++        // axes 4 and 5 as triggers once the last matching pad leaves.
++        if let removedPad, NykoWirelessCoreOverride.matches(vendorID: removedPad.vendorID, productID: removedPad.productID),
++           !openDevices.values.contains(where: { NykoWirelessCoreOverride.matches(vendorID: $0.vendorID, productID: $0.productID) }) {
++            NykoWirelessCoreOverride.active = false
++        }
+     }
+ 
+     /// Adds or removes the gamepads for ports 2 to 4 of a GameCube adapter
+diff --git a/InputConfig/Services/SDLGameControllerDB.swift b/InputConfig/Services/SDLGameControllerDB.swift
+index 4241b08..5b01182 100644
+--- a/InputConfig/Services/SDLGameControllerDB.swift
++++ b/InputConfig/Services/SDLGameControllerDB.swift
+@@ -164,6 +164,11 @@ enum SDLGameControllerDB {
+     static func layout(for elements: HIDDescriptorParser.SDLElements,
+                        mapping row: Mapping) -> HIDExtendedLayout? {
+         let mapping = completed(row, buttonCount: elements.buttons.count)
++        // Tier A (Nyko Wireless Core, 1949:0402): the "Manba One" row's
++        // "triggers" are this pad's right stick. Its trigger axes decode
++        // bipolar below, and the LT/RT mirror is skipped, so buttons 6
++        // and 7 stop being held down at rest.
++        let nykoWirelessCore = NykoWirelessCoreOverride.matches(mapping: mapping)
+         var buttons: [(Int?, HIDExtendedLayout.Button)] = []
+         var axes: [(Int?, HIDExtendedLayout.Axis)] = []
+         var hats: [(Int?, HIDExtendedLayout.Hat)] = []
+@@ -241,7 +246,11 @@ enum SDLGameControllerDB {
+                                                                    logicalMax: e.rangeMax, isSigned: e.isSigned,
+                                                                    positive: positive))))
+                 } else if target == "lefttrigger" || target == "righttrigger" {
+-                    axes.append((e.reportID, axis(e, slot: axisSlots[target]!, unipolar: true,
++                    // Bipolar on the Nyko Wireless Core: these slots are
++                    // its right stick, resting at 0.50 unipolar, so the
++                    // decoder's bipolar centre formula ((raw - 0.50) x 2)
++                    // is what makes rest read 0 and both ends +/-1.
++                    axes.append((e.reportID, axis(e, slot: axisSlots[target]!, unipolar: !nykoWirelessCore,
+                                                   half: half, inverted: inverted)))
+                 } else if let slot = axisSlots[target], half == nil {
+                     axes.append((e.reportID, axis(e, slot: slot, unipolar: false,
+@@ -271,9 +280,12 @@ enum SDLGameControllerDB {
+         guard mappedCount >= 4 else { return nil }
+ 
+         // An analog trigger also presses LT or RT when the row has no
+-        // button there, as on every other path.
++        // button there, as on every other path. Not on the Nyko Wireless
++        // Core: its "triggers" are the right stick, and the mirror held
++        // buttons 6 and 7 down whenever the stick rested at 0.50.
+         let buttonSlotsUsed = Set(buttons.map(\.1.index))
+         for i in axes.indices where (axes[i].1.index == 4 || axes[i].1.index == 5)
++            && !nykoWirelessCore
+             && !buttonSlotsUsed.contains(axes[i].1.index + 2) {
+             axes[i].1.digitalButton = axes[i].1.index + 2
+         }
+diff --git a/InputConfig/Services/StickRegionService.swift b/InputConfig/Services/StickRegionService.swift
+index 02ce4f6..e7e3a2c 100644
+--- a/InputConfig/Services/StickRegionService.swift
++++ b/InputConfig/Services/StickRegionService.swift
+@@ -159,7 +159,12 @@ final class StickRegionService: ObservableObject {
+     }
+ 
+     /// Whether an axis counts 0 to 1 rather than -1 to 1: the two triggers.
+-    nonisolated static func axisIsOneWay(_ axis: Int) -> Bool { axis == 4 || axis == 5 }
++    /// Not on the Nyko Wireless Core, where 4 and 5 are the right stick
++    /// (NykoWirelessCoreOverride); the engine also ORs this with the
++    /// slot's own layout plan, which already says bipolar there.
++    nonisolated static func axisIsOneWay(_ axis: Int) -> Bool {
++        (axis == 4 || axis == 5) && !NykoWirelessCoreOverride.active
++    }
+ 
+     /// The axis a band key reads, as the band lists name it.
+     nonisolated static func axisDisplayName(_ axis: Int) -> String {
+diff --git a/InputConfig/Services/TestBenchService.swift b/InputConfig/Services/TestBenchService.swift
+index 0ee0487..3088856 100644
+--- a/InputConfig/Services/TestBenchService.swift
++++ b/InputConfig/Services/TestBenchService.swift
+@@ -6794,6 +6794,10 @@ final class TestBenchService: ObservableObject {
+                detail: wrongTypesKept.isEmpty ? "" : wrongTypesKept.joined(separator: ", "))
+ 
+         cat = "Editor Rows"
++        // The Nyko Wireless Core override (axes 4/5 as a stick) would
++        // open the minus choice while that pad is connected; these
++        // assertions are about the stock trigger behaviour.
++        NykoWirelessCoreOverride.active = false
+         // The row editor's own steps: the axis number changes, then the
+         // helper runs (setAxisIndex, the Direction setter, the type menu).
+         var bothWays = InputEvent(type: .axis, index: 1, axisDirection: nil)

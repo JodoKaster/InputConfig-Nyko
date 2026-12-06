@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "InputConfig는 요청하거나 설정에서 켠 경우 Switch 2 컨트롤러를 읽고 무선 컨트롤러를 연결하거나 끊기 위해 Bluetooth를 사용합니다.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "InputConfig는 요청하거나 설정에서 켠 경우 Switch 2 컨트롤러를 읽고 무선 컨트롤러를 연결하거나 끊기 위해 Bluetooth를 사용합니다.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. 모든 권리 보유.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "InputConfig는 프리셋의 음성 문구를 그 프리셋이 실행되거나 음성 문구 시트가 열려 있는 동안에만 듣습니다. 아무것도 녹음하거나 보관하지 않습니다.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "InputConfig는 프리셋의 음성 문구를 언어가 허용하면 이 Mac에서 인식합니다. 아무것도 녹음하거나 보관하지 않습니다.";

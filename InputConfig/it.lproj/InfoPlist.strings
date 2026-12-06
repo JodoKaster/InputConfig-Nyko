@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "InputConfig usa il Bluetooth per leggere i controller Switch 2, e per collegare e scollegare i controller wireless, quando glielo chiedi o lo attivi nelle Impostazioni.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "InputConfig usa il Bluetooth per leggere i controller Switch 2, e per collegare e scollegare i controller wireless, quando glielo chiedi o lo attivi nelle Impostazioni.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. Tutti i diritti riservati.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "InputConfig ascolta le frasi vocali di un preset, solo mentre quel preset è in esecuzione o il suo pannello Frasi vocali è aperto. Non viene registrato né conservato nulla.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "InputConfig riconosce le frasi vocali di un preset, su questo Mac quando la lingua lo consente. Non viene registrato né conservato nulla.";

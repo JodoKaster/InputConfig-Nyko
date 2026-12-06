@@ -1,0 +1,104 @@
+# Build the patched InputConfig (Nyko Wireless Core, Tier A) on a
+# GitHub-hosted Mac, so no Xcode is needed on your own Mac.
+#
+# What this does:
+#   1. Checks out this repo (InputConfig 1.11, commit 6f7262b,
+#      plus the Nyko Tier A patch already applied in the source here).
+#   2. Picks Xcode 26 on a macos-26 (Apple Silicon) runner.
+#   3. Builds Release with signing OFF, using the repo's own script:
+#        ./build_and_archive.sh release
+#      That script runs:
+#        xcodebuild -scheme InputConfig -configuration Release \
+#          -destination 'generic/platform=macOS' \
+#          -skipPackagePluginValidation build
+#      and the finished app lands in
+#        ~/Library/Developer/Xcode/DerivedData/InputConfig-*/Build/Products/Release/InputConfig.app
+#   4. Zips that .app and uploads it as a downloadable artifact.
+#
+# Signing, plainly: there is no Apple ID / certificate on a GitHub
+# runner, so this build is UNSIGNED (CODE_SIGNING_ALLOWED=NO).
+# - It will run on your Mac, but macOS Gatekeeper will warn on first
+#   open: right-click the app > Open, then Open again. That is normal
+#   for an unsigned app.
+# - The app's entitlements include the restricted
+#   com.apple.developer.hid.virtual.device (Virtual Controller).
+#   An unsigned build does NOT carry that entitlement, so the Virtual
+#   Controller output may not work. Test the INPUT side first:
+#   Live Visualizer should show axi4/axi5 resting at 0.00 and
+#   swinging -1 to +1. Test virtual-controller output second.
+# - Accessibility / Input Monitoring grants are keyed to the app's
+#   signature, so you will be asked to grant them again for this
+#   build, and again if you rebuild it. That is expected.
+#
+# Cost: make the repo PUBLIC and GitHub Actions macOS builds are
+# free. On a private repo, macOS minutes count 10x against the
+# free 2,000 min/month allowance, so a ~10-20 min build can use
+# a noticeable chunk of it. Public is the free route.
+
+name: Build InputConfig (Nyko patch)
+
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-26
+    steps:
+      - name: Check out the patched source
+        uses: actions/checkout@v4
+
+      - name: Show Xcode versions available on this runner
+        run: |
+          ls /Applications/ | grep -i xcode || true
+          xcodebuild -version || true
+
+      - name: Select Xcode 26
+        run: |
+          # macos-26 ships several Xcode 26.x versions (26.0.1, 26.1.1,
+          # 26.2, 26.3, 26.4.1, 26.5, 26.6; default is the newest).
+          # Pin to 26.3 if it is there, otherwise keep the runner default.
+          if [ -d /Applications/Xcode_26.3.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.3.app
+          elif [ -d /Applications/Xcode.app ]; then
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+          swiftc --version
+
+      - name: Build Release (signing off, repo's own script)
+        env:
+          CODE_SIGNING_ALLOWED: "NO"
+          CODE_SIGN_IDENTITY: ""
+        run: |
+          chmod +x ./build_and_archive.sh
+          ./build_and_archive.sh release
+
+      - name: Find the built app
+        id: find-app
+        run: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData/InputConfig-*/Build/Products/Release -name "InputConfig.app" -maxdepth 1 2>/dev/null | head -1)
+          if [ -z "$APP" ]; then
+            echo "ERROR: InputConfig.app not found in DerivedData"
+            find ~/Library/Developer/Xcode/DerivedData -name "InputConfig.app" -maxdepth 4 2>/dev/null || true
+            exit 1
+          fi
+          echo "app=$APP" >> "$GITHUB_OUTPUT"
+          echo "Built: $APP"
+          ls -la "$APP"
+          # Unsigned build: confirm there is no valid signature, rather
+          # than failing the job over it.
+          codesign -dvv "$APP" 2>&1 || true
+
+      - name: Zip the app for download
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent "${{ steps.find-app.outputs.app }}" InputConfig-Nyko.app.zip
+          ls -lh InputConfig-Nyko.app.zip
+
+      - name: Upload the built app
+        uses: actions/upload-artifact@v4
+        with:
+          name: InputConfig-Nyko-unsigned
+          path: InputConfig-Nyko.app.zip
+          retention-days: 30

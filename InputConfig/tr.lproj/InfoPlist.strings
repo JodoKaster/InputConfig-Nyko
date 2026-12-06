@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "InputConfig, Switch 2 denetleyicilerini okumak ve kablosuz denetleyicileri bağlayıp bağlantısını kesmek için, siz istediğinizde veya Ayarlar'da açtığınızda Bluetooth kullanır.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "InputConfig, Switch 2 denetleyicilerini okumak ve kablosuz denetleyicileri bağlayıp bağlantısını kesmek için, siz istediğinizde veya Ayarlar'da açtığınızda Bluetooth kullanır.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Telif Hakkı © 2026 Ryleigh Newman. Tüm hakları saklıdır.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "InputConfig bir ön ayardaki ses ifadelerini yalnızca o ön ayar çalışırken ya da Ses İfadeleri sayfası açıkken dinler. Hiçbir şey kaydedilmez ya da saklanmaz.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "InputConfig bir ön ayardaki ses ifadelerini, dil izin verdiğinde bu Mac’te tanır. Hiçbir şey kaydedilmez ya da saklanmaz.";

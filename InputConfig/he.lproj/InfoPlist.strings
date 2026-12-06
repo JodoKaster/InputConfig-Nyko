@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "InputConfig משתמש ב-Bluetooth כדי לקרוא בקרי Switch 2, וכדי לחבר ולנתק בקרים אלחוטיים, כשמבקשים או כשמפעילים זאת בהגדרות.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "InputConfig משתמש ב-Bluetooth כדי לקרוא בקרי Switch 2, וכדי לחבר ולנתק בקרים אלחוטיים, כשמבקשים או כשמפעילים זאת בהגדרות.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. כל הזכויות שמורות.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "InputConfig מאזין לביטויים הקוליים שבפריסט רק בזמן שהפריסט הזה פועל או שגיליון הביטויים הקוליים שלו פתוח. שום דבר לא מוקלט או נשמר.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "InputConfig מזהה את הביטויים הקוליים שבפריסט על ה‑Mac הזה כשהשפה מאפשרת זאת. שום דבר לא מוקלט או נשמר.";

@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "Az InputConfig Bluetoothot használ a Switch 2 kontrollerek olvasásához, valamint vezeték nélküli kontrollerek csatlakoztatásához és leválasztásához, ha kéred vagy bekapcsolod a Beállításokban.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "Az InputConfig Bluetoothot használ a Switch 2 kontrollerek olvasásához, valamint vezeték nélküli kontrollerek csatlakoztatásához és leválasztásához, ha kéred vagy bekapcsolod a Beállításokban.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. Minden jog fenntartva.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "Az InputConfig csak addig figyel egy beállításkészlet hangkifejezéseire, amíg az a beállításkészlet fut vagy a Hangkifejezések panelje nyitva van. Semmi nem kerül rögzítésre vagy megtartásra.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "Az InputConfig egy beállításkészlet hangkifejezéseit ezen a Macen ismeri fel, ha a nyelv engedi. Semmi nem kerül rögzítésre vagy megtartásra.";

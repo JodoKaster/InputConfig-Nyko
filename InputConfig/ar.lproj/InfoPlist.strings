@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "يستخدم InputConfig البلوتوث لقراءة وحدات تحكم Switch 2، ولتوصيل وحدات التحكم اللاسلكية وفصلها، عندما تطلب ذلك أو تفعّله في الإعدادات.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "يستخدم InputConfig البلوتوث لقراءة وحدات تحكم Switch 2، ولتوصيل وحدات التحكم اللاسلكية وفصلها، عندما تطلب ذلك أو تفعّله في الإعدادات.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. جميع الحقوق محفوظة.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "يستمع InputConfig إلى العبارات الصوتية في إعداد مسبق، فقط أثناء تشغيل ذلك الإعداد المسبق أو عندما تكون لوحة العبارات الصوتية الخاصة به مفتوحة. لا يُسجَّل شيء ولا يُحفظ.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "يتعرف InputConfig على العبارات الصوتية في إعداد مسبق، على هذا الـ Mac عندما تسمح اللغة بذلك. لا يُسجَّل شيء ولا يُحفظ.";

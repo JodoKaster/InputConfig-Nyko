@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "InputConfig menggunakan Bluetooth untuk membaca kontroler Switch 2, serta menyambung dan memutus kontroler nirkabel, saat Anda memintanya atau mengaktifkannya di Pengaturan.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "InputConfig menggunakan Bluetooth untuk membaca kontroler Switch 2, serta menyambung dan memutus kontroler nirkabel, saat Anda memintanya atau mengaktifkannya di Pengaturan.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Hak Cipta © 2026 Ryleigh Newman. Semua hak dilindungi undang-undang.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "InputConfig mendengarkan frasa suara dalam preset, hanya saat preset itu berjalan atau lembar Frasa Suara-nya terbuka. Tidak ada yang direkam atau disimpan.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "InputConfig mengenali frasa suara dalam preset, di Mac ini jika bahasanya memungkinkan. Tidak ada yang direkam atau disimpan.";

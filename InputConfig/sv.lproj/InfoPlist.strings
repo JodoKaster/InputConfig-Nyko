@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "InputConfig använder Bluetooth för att läsa Switch 2-kontroller och för att ansluta och koppla från trådlösa kontroller, när du ber om det eller slår på det i Inställningar.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "InputConfig använder Bluetooth för att läsa Switch 2-kontroller och för att ansluta och koppla från trådlösa kontroller, när du ber om det eller slår på det i Inställningar.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. Alla rättigheter förbehållna.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "InputConfig lyssnar efter röstfraserna i en förinställning, bara medan den förinställningen körs eller dess Röstfraser-panel är öppen. Inget spelas in eller sparas.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "InputConfig känner igen röstfraserna i en förinställning, på den här datorn när språket tillåter det. Inget spelas in eller sparas.";

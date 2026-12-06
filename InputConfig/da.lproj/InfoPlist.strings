@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "InputConfig bruger Bluetooth til at læse Switch 2-controllere og til at forbinde og afbryde trådløse controllere, når du beder om det eller slår det til i Indstillinger.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "InputConfig bruger Bluetooth til at læse Switch 2-controllere og til at forbinde og afbryde trådløse controllere, når du beder om det eller slår det til i Indstillinger.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. Alle rettigheder forbeholdes.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "InputConfig lytter efter stemmesætningerne i en forudindstilling, kun mens den forudindstilling kører eller dens Stemmesætninger-ark er åbent. Intet optages eller gemmes.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "InputConfig genkender stemmesætningerne i en forudindstilling, på denne Mac når sproget tillader det. Intet optages eller gemmes.";

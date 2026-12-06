@@ -1,0 +1,20 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "InputConfig";
+
+/* Bundle name */
+"CFBundleName" = "InputConfig";
+
+/* Privacy - Bluetooth Always Usage Description */
+"NSBluetoothAlwaysUsageDescription" = "O InputConfig usa o Bluetooth para ler controles do Switch 2, e para conectar e desconectar controles sem fio, quando você pede ou ativa isso nos Ajustes.";
+
+/* Privacy - Bluetooth Peripheral Usage Description */
+"NSBluetoothPeripheralUsageDescription" = "O InputConfig usa o Bluetooth para ler controles do Switch 2, e para conectar e desconectar controles sem fio, quando você pede ou ativa isso nos Ajustes.";
+
+/* Copyright (human-readable) */
+"NSHumanReadableCopyright" = "Copyright © 2026 Ryleigh Newman. Todos os direitos reservados.";
+
+/* Privacy - Microphone Usage Description */
+"NSMicrophoneUsageDescription" = "O InputConfig escuta as frases de voz de uma predefinição, só enquanto essa predefinição está em execução ou seu painel Frases de voz está aberto. Nada é gravado nem guardado.";
+
+/* Privacy - Speech Recognition Usage Description */
+"NSSpeechRecognitionUsageDescription" = "O InputConfig reconhece as frases de voz de uma predefinição, neste Mac quando o idioma permite. Nada é gravado nem guardado.";
