@@ -132,6 +132,27 @@ extension BindingRowView {
         }
     }
 
+    // The row's disappear handler, extracted so the type checker
+    // sees it on its own instead of inside the rowBody chain.
+    private func handleRowDisappear() {
+        // Cancel any in-flight scan when this row goes away.
+        // A scan row always owns its note focus, so it owns the
+        // scan lifecycle too: leaving the row cancels the scan
+        // instead of leaving the input stuck in "listening" mode.
+        let isScanningRow: Bool = Self.activeScanRowID == binding.id
+        if isScanningRow { Self.cancelActiveScan() }
+        // The rows sit in a plain VStack (no List reuse), so this is
+        // just belt-and-braces for rows removed while a macro is
+        // mid-flight or a point is being picked.
+        if macroPlayCountdown > 0 || macroPlaying { stopMacroPlayOnce(stopChain: true, tearDown: true) }
+        cancelMacroPointPick()
+        // Live mirrors also track this row's outputs.
+        clearLiveMirrors()
+        clickPointToken = nil
+        clickPointLeft = nil
+        clickPointTarget = nil
+    }
+
     // MARK: - Row body sections
     // rowBody's single VStack (~590 lines) failed to type-check in
     // reasonable time, so each natural section below is its own small
