@@ -2845,14 +2845,7 @@ class MappingEngine: ObservableObject {
         // paid for 125 wakeups a second they never used.
         let movesPointer = preset.joysticks.contains { group in
             group.bindings.contains { row in
-                (// Broken into typed lets: the one-line concatenation timed out
-        // the type checker.
-        let base: [OutputAction] = row.outputs
-        let held: [OutputAction] = row.holdOutputs ?? []
-        let doubleTap: [OutputAction] = row.doubleTapOutputs ?? []
-        let tripleTap: [OutputAction] = row.tripleTapOutputs ?? []
-        let macro: [OutputAction] = row.macroSteps?.map(\.action) ?? []
-        return base + held + doubleTap + tripleTap + macro).contains {
+                Self.everyOutput(of: row).contains {
                     $0.type == .mouseMotion || $0.type == .mouseWheel || $0.type == .mouseWheelStep || $0.type == .mouseStep
                 }
             }
