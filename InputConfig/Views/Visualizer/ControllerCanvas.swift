@@ -115,20 +115,20 @@ struct ControllerCanvas: View {
             return c.kind == .port || c.kind == .light
         }
     }
-    private let gap: CGFloat = 0.03       // between bands, as a fraction of width
-    private let pad: CGFloat = 0.018      // above and below a band's controls
-    private let backLabel: CGFloat = 0.03 // the "Back, as you hold it" line
+    let gap: CGFloat = 0.03       // between bands, as a fraction of width
+    let pad: CGFloat = 0.018      // above and below a band's controls
+    let backLabel: CGFloat = 0.03 // the "Back, as you hold it" line
     /// Each key column, as a fraction of the width, and the gap between it
     /// and the drawing.
     /// The key column's width when measuring (the typical one), and the
     /// widest it gets: a longer caption wraps to a second line instead, so
     /// the drawing keeps its size.
-    private let referenceKey: CGFloat = 0.19
-    private let maxKey: CGFloat = 0.22
-    private let keyGap: CGFloat = 0.03
+    let referenceKey: CGFloat = 0.19
+    let maxKey: CGFloat = 0.22
+    let keyGap: CGFloat = 0.03
     /// Extra height under the drawing when there is a key, so a line can
     /// reach a low control from below.
-    private let keyRoom: CGFloat = 0.035
+    let keyRoom: CGFloat = 0.035
 
     /// What is drawn: every control but ports and controls that send
     /// nothing, which without the body around them read as noise.
@@ -195,7 +195,7 @@ struct ControllerCanvas: View {
                 for c in b.controls {
                     var half = c.size * b.scale / 2
                     if case .capsule(let angle) = c.shape, angle != 0 {
-                        let r = angle * .pi / 180, h = (c.height ?? c.size) * b.scale
+                        let r: Double = angle * .pi / 180, h = (c.height ?? c.size) * b.scale
                         half = (abs(c.size * b.scale * cos(r)) + abs(h * sin(r))) / 2
                     }
                     if let zoom, zoom > 0, let word = wordFor(c) {
@@ -260,7 +260,7 @@ struct ControllerCanvas: View {
     /// The layer this pass looked up (see FrozenLayer), on the copy the
     /// controls are drawn with, so they take their words from it; nil works
     /// each out as before.
-    private var frozen: FrozenLayer? = nil
+    var frozen: FrozenLayer? = nil
 
     // A drawing of real hardware: never mirrored for right-to-left languages.
     var body: some View { drawing.environment(\.layoutDirection, .leftToRight) }
@@ -431,9 +431,9 @@ struct ControllerCanvas: View {
     /// past its frame, so its turned bounding box.
     static func drawnBounds(_ c: PlacedControl, _ frame: CGRect) -> CGRect {
         guard case .capsule(let angle) = c.shape, angle != 0 else { return frame }
-        let r = angle * .pi / 180
-        let w = abs(frame.width * cos(r)) + abs(frame.height * sin(r))
-        let h = abs(frame.width * sin(r)) + abs(frame.height * cos(r))
+        let r: Double = angle * .pi / 180
+        let w = abs(frame.width * CGFloat(cos(r))) + abs(frame.height * CGFloat(sin(r)))
+        let h = abs(frame.width * CGFloat(sin(r))) + abs(frame.height * CGFloat(cos(r)))
         return CGRect(x: frame.midX - w / 2, y: frame.midY - h / 2, width: w, height: h)
     }
 
@@ -1593,8 +1593,8 @@ struct ControllerCanvas: View {
             // The angle is SDL's, for y up; these axes are y down, so the
             // same turn is the opposite sign here.
             if let deg = spec?.rotationDegrees, deg != 0 {
-                let r = -deg * .pi / 180
-                (x, y) = (x * cos(r) - y * sin(r), x * sin(r) + y * cos(r))
+                let r: Double = -deg * .pi / 180
+                (x, y) = (x * CGFloat(cos(r)) - y * CGFloat(sin(r)), x * CGFloat(sin(r)) + y * CGFloat(cos(r)))
             }
             if touchedNow || abs(x) > 0.002 || abs(y) > 0.002 { points.append(CGPoint(x: (x + 1) / 2, y: (y + 1) / 2)) }
         }
@@ -2139,7 +2139,7 @@ extension ControllerCanvas {
     /// This drawing's layer: looked up, else worked out the way a drawing
     /// pass works it out, and kept. Nil when two controls share an id, which
     /// the by-id tables could not tell apart: drawn as before.
-    private var frozenLayer: FrozenLayer? {
+    var frozenLayer: FrozenLayer? {
         #if DEBUG
         if Self.freezeOff { return nil }
         #endif
