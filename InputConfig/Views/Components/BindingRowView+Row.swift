@@ -96,28 +96,7 @@ extension BindingRowView {
         // closes, drop them so a readout never shows an old value.
         .onChange(of: binding) { _, _ in clearLiveMirrors() }
         .onChange(of: showAdvanced) { _, open in if !open { clearLiveMirrors() } }
-        .onDisappear {
-            // Cancel any in-flight scan when this row goes away.
-            // Without this, closing the editor mid-scan leaves the
-            // static timer/subscription alive; when its 5-second
-            // deadline fires it writes into a `@Binding` whose source
-            // is gone, routing the keypress to a stale preset draft.
-            // Only the row that is scanning: any other row leaving the
-            // list (scrolled away, collapsed) must not end its scan.
-            if Self.activeScanRowID == binding.id { Self.cancelActiveScan() }
-            // The rows sit in a plain VStack, so this is the editor closing
-            // (or the row deleted), not a scroll. A Play once count or chain
-            // that outlived the editor typed and clicked into the front app
-            // with its Stop button gone; a pointer count wrote into a draft
-            // that was discarded.
-            if macroPlayCountdown > 0 || macroPlaying { stopMacroPlayOnce(stopChain: true, tearDown: true) }
-            cancelMacroPointPick()
-            // A fixed-point count too: it went on after the editor closed
-            // and said "Spot set" for a spot written into a discarded draft.
-            clickPointToken = nil
-            clickPointLeft = nil
-            clickPointTarget = nil
-        }
+        .onDisappear(perform: handleRowDisappear)
         .onReceive(NotificationCenter.default.publisher(for: EmergencyStopService.stoppedNotification)
             .receive(on: DispatchQueue.main)) { _ in
             // The emergency stop bumps the engine generation, but a count
