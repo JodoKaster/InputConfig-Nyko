@@ -96,28 +96,7 @@ extension BindingRowView {
         // closes, drop them so a readout never shows an old value.
         .onChange(of: binding) { _, _ in clearLiveMirrors() }
         .onChange(of: showAdvanced) { _, open in if !open { clearLiveMirrors() } }
-        .onDisappear {
-            // Cancel any in-flight scan when this row goes away.
-            // Without this, closing the editor mid-scan leaves the
-            // static timer/subscription alive; when its 5-second
-            // deadline fires it writes into a `@Binding` whose source
-            // is gone, routing the keypress to a stale preset draft.
-            // Only the row that is scanning: any other row leaving the
-            // list (scrolled away, collapsed) must not end its scan.
-            if Self.activeScanRowID == binding.id { Self.cancelActiveScan() }
-            // The rows sit in a plain VStack, so this is the editor closing
-            // (or the row deleted), not a scroll. A Play once count or chain
-            // that outlived the editor typed and clicked into the front app
-            // with its Stop button gone; a pointer count wrote into a draft
-            // that was discarded.
-            if macroPlayCountdown > 0 || macroPlaying { stopMacroPlayOnce(stopChain: true, tearDown: true) }
-            cancelMacroPointPick()
-            // A fixed-point count too: it went on after the editor closed
-            // and said "Spot set" for a spot written into a discarded draft.
-            clickPointToken = nil
-            clickPointLeft = nil
-            clickPointTarget = nil
-        }
+        .onDisappear(perform: handleRowDisappear)
         .onReceive(NotificationCenter.default.publisher(for: EmergencyStopService.stoppedNotification)
             .receive(on: DispatchQueue.main)) { _ in
             // The emergency stop bumps the engine generation, but a count
@@ -151,6 +130,27 @@ extension BindingRowView {
         if let id = note.object as? UUID, id == binding.id {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { showAdvanced = true }
         }
+    }
+
+    // The row's disappear handler, extracted so the type checker
+    // sees it on its own instead of inside the rowBody chain.
+    private func handleRowDisappear() {
+        // Cancel any in-flight scan when this row goes away.
+        // A scan row always owns its note focus, so it owns the
+        // scan lifecycle too: leaving the row cancels the scan
+        // instead of leaving the input stuck in "listening" mode.
+        let isScanningRow: Bool = Self.activeScanRowID == binding.id
+        if isScanningRow { Self.cancelActiveScan() }
+        // The rows sit in a plain VStack (no List reuse), so this is
+        // just belt-and-braces for rows removed while a macro is
+        // mid-flight or a point is being picked.
+        if macroPlayCountdown > 0 || macroPlaying { stopMacroPlayOnce(stopChain: true, tearDown: true) }
+        cancelMacroPointPick()
+        // Live mirrors also track this row's outputs.
+        clearLiveMirrors()
+        clickPointToken = nil
+        clickPointLeft = nil
+        clickPointTarget = nil
     }
 
     // MARK: - Row body sections
