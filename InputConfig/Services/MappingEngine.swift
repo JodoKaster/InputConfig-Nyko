@@ -2292,8 +2292,15 @@ class MappingEngine: ObservableObject {
     /// Every output a row can send: its own, held, double and triple tap
     /// outputs, and its macro's steps.
     private static func everyOutput(of row: BindingModel) -> [OutputAction] {
-        row.outputs + (row.holdOutputs ?? []) + (row.doubleTapOutputs ?? []) + (row.tripleTapOutputs ?? [])
-            + (row.macroSteps?.map(\.action) ?? [])
+        // Broken into typed lets: the one-line concatenation timed out
+        // the type checker.
+        let base: [OutputAction] = row.outputs
+        let held: [OutputAction] = row.holdOutputs ?? []
+        let doubleTap: [OutputAction] = row.doubleTapOutputs ?? []
+        let tripleTap: [OutputAction] = row.tripleTapOutputs ?? []
+        let macro: [OutputAction] = row.macroSteps?.map(\.action) ?? []
+        return base + held + doubleTap + tripleTap + macro
+            
     }
 
     /// Hands the pause to the taps, with the blocked keys and buttons whose
@@ -2838,7 +2845,14 @@ class MappingEngine: ObservableObject {
         // paid for 125 wakeups a second they never used.
         let movesPointer = preset.joysticks.contains { group in
             group.bindings.contains { row in
-                (row.outputs + (row.holdOutputs ?? []) + (row.doubleTapOutputs ?? []) + (row.tripleTapOutputs ?? [])).contains {
+                (// Broken into typed lets: the one-line concatenation timed out
+        // the type checker.
+        let base: [OutputAction] = row.outputs
+        let held: [OutputAction] = row.holdOutputs ?? []
+        let doubleTap: [OutputAction] = row.doubleTapOutputs ?? []
+        let tripleTap: [OutputAction] = row.tripleTapOutputs ?? []
+        let macro: [OutputAction] = row.macroSteps?.map(\.action) ?? []
+        return base + held + doubleTap + tripleTap + macro).contains {
                     $0.type == .mouseMotion || $0.type == .mouseWheel || $0.type == .mouseWheelStep || $0.type == .mouseStep
                 }
             }
