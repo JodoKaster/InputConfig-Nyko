@@ -309,10 +309,12 @@ struct PresetEditorView: View {
             .onReceive(liveEngine.$isRunning.removeDuplicates()) { engineRunning = $0 }
     }
 
-    @ViewBuilder private var editorBody: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-            ScrollView(editorScale > 1.5 ? [.vertical, .horizontal] : .vertical) {
+    /// The editor's scrollable content: header, run banner, search,
+    /// MIDI / virtual-controller lines, joystick groups, Add-device
+    /// button, Automation card and the Accessibility Tools Suite.
+    /// Split out of `editorBody`: the whole editor in one ViewBuilder
+    /// did not type-check in reasonable time.
+    private var editorContent: some View {
                 // Plain VStack, deliberately NOT lazy. The editor has only a
                 // handful of top-level sections, but one of them (a joystick
                 // group) can be thousands of points tall. LazyVStack's item
@@ -478,6 +480,16 @@ struct PresetEditorView: View {
                         .onTapGesture { focusedHeaderField = nil }
                 )
                 .background(ScrollContentPrewarmer().frame(width: 0, height: 0))
+    }
+
+    /// The scroll view around `editorContent`, with the scroll-space
+    /// coordinate space, header-collapse tracking, top layers, soft
+    /// scroll edges, title and Quick Zero toast, plus the
+    /// jump-to-binding handlers that need the ScrollViewReader proxy.
+    private var editorScrollView: some View {
+        ScrollViewReader { proxy in
+            ScrollView(editorScale > 1.5 ? [.vertical, .horizontal] : .vertical) {
+                editorContent
             }
             .coordinateSpace(name: Self.scrollSpace)
             .onPreferenceChange(EditorHeaderBottomKey.self) { bottom in
@@ -517,6 +529,65 @@ struct PresetEditorView: View {
                 }
             }
             .animation(.easeOut(duration: 0.2), value: showQuickZeroToast)
+            // Honor a pending jump-to-binding when the editor first appears,
+            // and also any time ContentView updates the target (e.g. the user
+            // clicks another input on the Live Visualizer while the editor is
+            // already open).
+            .onAppear {
+                if let target = pendingJump {
+                    performJump(to: target, using: proxy, sheetOpening: true)
+                }
+            }
+            .onChange(of: finderJump) { _, newValue in
+                if let target = newValue {
+                    performJump(to: target, using: proxy)
+                }
+            }
+            .onChange(of: pendingJump) { _, newValue in
+                if let target = newValue {
+                    performJump(to: target, using: proxy)
+                }
+            }
+            .onReceive(LiveRowLights.shared.pressed) { press in
+                guard scrollsToPressedInput, !showingScanOverlay,
+                      let id = Self.pressedRow(added: press.added, down: press.down, in: preset.joysticks)
+                else { return }
+                // No anchor: the list moves only as far as it takes to show
+                // the row, and a row already in view stays where it is.
+                withAnimation(editorReduceMotion ? nil : .smooth(duration: 0.45)) {
+                    proxy.scrollTo(id)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(
+                for: .inputConfigScrollToAutomation)) { _ in
+                withAnimation(editorReduceMotion ? nil : .easeInOut(duration: 0.6)) {
+                    proxy.scrollTo("editor-automation", anchor: .top)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(
+                for: .inputConfigScrollToFirstBinding)) { note in
+                // Scroll to the first binding's ID so the Options
+                // disclosure is in view. preset.joysticks.first?.bindings.first
+                // gives the row's id; ForEach in JoystickGroupView
+                // applies .id(binding.id) so this resolves.
+                // "top": the row near the top, so its Options open below it in view.
+                let anchor: UnitPoint = (note.object as? String) == "top" ? UnitPoint(x: 0.5, y: 0.12) : .center
+                if let firstID = preset.joysticks.first?.bindings.first?.id {
+                    withAnimation(editorReduceMotion ? nil : .easeInOut(duration: 0.6)) {
+                        proxy.scrollTo(firstID, anchor: anchor)
+                    }
+                }
+            }
+        }  // ScrollViewReader
+    }
+
+    /// The navigation stack around `editorScrollView` with the editor's
+    /// lifecycle and live hooks. Split out of `editorBody` for the same
+    /// type-check reason.
+    private var editorBodyCore: some View {
+        NavigationStack {
+            editorScrollView
+        }
             .onAppear {
                 // The preset page's number field may still be registered:
                 // its Escape and its commit are not this editor's.
@@ -625,6 +696,23 @@ struct PresetEditorView: View {
             .onReceive(CursorRegionService.shared.$regions.map(\.isEmpty).removeDuplicates()) { _ in
                 updateCursorTracking()
             }
+    }
+
+    // The post-scan prompt's isPresented binding, as its own explicitly
+    // typed property: the inline `Binding(get:set:)` inside the editorBody
+    // chain timed out the type checker. Behaviour is unchanged: dismissing
+    // the dialog clears the pending scan mapping.
+    private var pendingScanMappingPresented: Binding<Bool> {
+        Binding(
+            get: { pendingScanMapping != nil },
+            set: { newValue in
+                if newValue == false { pendingScanMapping = nil }
+            }
+        )
+    }
+
+    @ViewBuilder private var editorBody: some View {
+        editorBodyCore
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -891,13 +979,8 @@ struct PresetEditorView: View {
             // mouse motion uses the user's actual touchpad bounds.
             .confirmationDialog(
                 pendingScanMapping?.event.displayName ?? String(localized: "Scanned input"),
-                isPresented: Binding(
-                    get: { pendingScanMapping != nil },
-                    set: { newValue in
-                        if newValue == false { pendingScanMapping = nil }
-                    }
-                ),
-                titleVisibility: .visible
+            isPresented: pendingScanMappingPresented,
+            titleVisibility: .visible
             ) {
                 if let pending = pendingScanMapping {
                     Button("Auto-map to mouse motion") {
@@ -946,57 +1029,7 @@ struct PresetEditorView: View {
                     )
                 }
             }
-            // Honor a pending jump-to-binding when the editor first appears,
-            // and also any time ContentView updates the target (e.g. the user
-            // clicks another input on the Live Visualizer while the editor is
-            // already open).
-            .onAppear {
-                if let target = pendingJump {
-                    performJump(to: target, using: proxy, sheetOpening: true)
-                }
-            }
-            .onChange(of: finderJump) { _, newValue in
-                if let target = newValue {
-                    performJump(to: target, using: proxy)
-                }
-            }
-            .onChange(of: pendingJump) { _, newValue in
-                if let target = newValue {
-                    performJump(to: target, using: proxy)
-                }
-            }
-            .onReceive(LiveRowLights.shared.pressed) { press in
-                guard scrollsToPressedInput, !showingScanOverlay,
-                      let id = Self.pressedRow(added: press.added, down: press.down, in: preset.joysticks)
-                else { return }
-                // No anchor: the list moves only as far as it takes to show
-                // the row, and a row already in view stays where it is.
-                withAnimation(editorReduceMotion ? nil : .smooth(duration: 0.45)) {
-                    proxy.scrollTo(id)
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(
-                for: .inputConfigScrollToAutomation)) { _ in
-                withAnimation(editorReduceMotion ? nil : .easeInOut(duration: 0.6)) {
-                    proxy.scrollTo("editor-automation", anchor: .top)
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(
-                for: .inputConfigScrollToFirstBinding)) { note in
-                // Scroll to the first binding's ID so the Options
-                // disclosure is in view. preset.joysticks.first?.bindings.first
-                // gives the row's id; ForEach in JoystickGroupView
-                // applies .id(binding.id) so this resolves.
-                // "top": the row near the top, so its Options open below it in view.
-                let anchor: UnitPoint = (note.object as? String) == "top" ? UnitPoint(x: 0.5, y: 0.12) : .center
-                if let firstID = preset.joysticks.first?.bindings.first?.id {
-                    withAnimation(editorReduceMotion ? nil : .easeInOut(duration: 0.6)) {
-                        proxy.scrollTo(firstID, anchor: anchor)
-                    }
-                }
-            }
-            }  // ScrollViewReader
-        }
+
     }
 
     // MARK: - Jump-to-binding
@@ -1834,21 +1867,16 @@ struct PresetEditorView: View {
     /// Whether any row sends a virtual controller, for its line under the
     /// search.
     private var sendsVirtualController: Bool {
-        preset.joysticks.contains { g in
-            g.bindings.contains { b in
-                (b.outputs + (b.holdOutputs ?? []) + (b.doubleTapOutputs ?? []) + (b.tripleTapOutputs ?? [])
-                    + (b.macroSteps?.map(\.action) ?? [])).contains { $0.type == .gameController }
-            }
-        }
+        // Preset.allOutputs is the same set (row, hold, double- and
+        // triple-tap, and macro outputs), built in a loop; the inline
+        // concatenation here timed out the type checker.
+        preset.allOutputs.contains { $0.type == .gameController }
     }
 
     private var sendsMIDI: Bool {
-        preset.joysticks.contains { g in
-            g.bindings.contains { b in
-                (b.outputs + (b.holdOutputs ?? []) + (b.doubleTapOutputs ?? []) + (b.tripleTapOutputs ?? [])
-                    + (b.macroSteps?.map(\.action) ?? [])).contains { $0.type.isMIDI }
-            }
-        }
+        // As sendsVirtualController above: Preset.allOutputs is the same
+        // set, built in a loop.
+        preset.allOutputs.contains { $0.type.isMIDI }
     }
 
     /// The top row, and the run buttons above it and above the rows.

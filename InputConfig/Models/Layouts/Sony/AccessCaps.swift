@@ -180,13 +180,13 @@ extension ControllerLayout {
                 out.shape = .circle
                 out.size = 0.15; out.height = nil
             case .curve:
-                out.shape = .curve(angleDegrees: atan2(d.dx, -d.dy) * 180 / .pi)
+                out.shape = .curve(angleDegrees: atan2(Double(d.dx), -Double(d.dy)) * 180 / .pi)
                 out.size = 0.2; out.height = 0.2
             case .overhang:
                 // Moved in toward the center button and long that way.
                 let reach = 0.045
                 out.center = CGPoint(x: c.center.x - d.dx * reach, y: c.center.y - d.dy * reach * aspect)
-                out.shape = .capsule(angleDegrees: atan2(d.dy, d.dx) * 180 / .pi)
+                out.shape = .capsule(angleDegrees: atan2(Double(d.dy), Double(d.dx)) * 180 / .pi)
                 out.size = 0.21; out.height = 0.12
             case .wideFlat:
                 let m = AccessCapSet.next(n)
@@ -194,7 +194,7 @@ extension ControllerLayout {
                 let a = flat(c.center), b = flat(other.center)
                 let dx = b.x - a.x, dy = b.y - a.y, len = (dx * dx + dy * dy).squareRoot()
                 out.center = CGPoint(x: (c.center.x + other.center.x) / 2, y: (c.center.y + other.center.y) / 2)
-                out.shape = .capsule(angleDegrees: atan2(dy, dx) * 180 / .pi)
+                out.shape = .capsule(angleDegrees: atan2(Double(dy), Double(dx)) * 180 / .pi)
                 out.size = len + 0.13; out.height = 0.13
                 // Either socket under it presses it.
                 out.inputs.buttons += other.inputs.buttons.filter { !out.inputs.buttons.contains($0) }

@@ -47,7 +47,9 @@ extension HIDFixtureCorpus {
     }
     private static func le(_ v: Int) -> [UInt8] { [UInt8(v & 0xFF), UInt8((v >> 8) & 0xFF)] }
 
-    static let macroPads: [HIDFixture] = [
+    // Split in two so the type checker sees two small array literals
+    // instead of one large one (it timed out on the combined literal).
+    private static let macroPadsContour: [HIDFixture] = [
         pad("contour.shuttle.plus3.button9", device: "Contour ShuttlePRO v2", descriptor: contourDescriptor, vid: 0x0B33, pid: 0x0030,
             [0x03, 0x7F, 0x00, 0x00, 0x02],
             [.axis(6, 3.0 / 7.0, tolerance: 0.01), .button(9, 1), .buttonAbsent(0), .buttonAbsent(8)], "shuttle +3 of 7 is held; byte 4 bit 1 is the tenth button (index 9)"),
@@ -55,6 +57,8 @@ extension HIDFixtureCorpus {
             [0xF9, 0x00, 0x00, 0x00, 0x00], [.axis(6, -1, tolerance: 0.01)], "INT8 -7 is full counterclockwise"),
         pad("contour.rest", device: "Contour ShuttlePRO v2", descriptor: contourDescriptor, vid: 0x0B33, pid: 0x0030,
             [0x00, 0x00, 0x00, 0x00, 0x00], [.axis(6, 0, tolerance: 0.001), .axisAbsent(7), .relativeSteps(7, 0)], "the jog counter is published as a counter, not an axis"),
+    ]
+    private static let macroPadsSpaceMouse: [HIDFixture] = [
         pad("spacenavigator.translation", device: "3Dconnexion SpaceNavigator", descriptor: spaceNavigatorDescriptor, vid: 0x046D, pid: 0xC626,
             [0x01] + le(350) + le(0) + le(-350 & 0xFFFF),
             [.axis(0, 1, tolerance: 0.01), .axis(1, 0, tolerance: 0.01), .axis(6, -1, tolerance: 0.01), .axisAbsent(2)], "report 1: X +350 full, Z -350; held, not pulsed"),
@@ -67,6 +71,7 @@ extension HIDFixtureCorpus {
             [0x01] + le(0) + le(350) + le(0) + le(0) + le(0) + le(0),
             [.axis(1, 1, tolerance: 0.01), .axis(0, 0, tolerance: 0.01)], "combined report 1: Y +350"),
     ]
+    static let macroPads: [HIDFixture] = macroPadsContour + macroPadsSpaceMouse
 
     static let macroPadsSequences: [HIDSequenceFixture] = [
         HIDSequenceFixture(id: "contour.jog.wrap", route: .descriptor(name: "contour-jog", bytes: contourDescriptor, vendorID: 0x0B33, productID: 0x0030, version: 0),
