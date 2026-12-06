@@ -1586,7 +1586,7 @@ final class RawHIDGamepadService: ObservableObject {
         // slot's own layout plan.
         if NykoWirelessCoreOverride.matches(vendorID: info.vendorID, productID: info.productID) {
             NykoWirelessCoreOverride.active = true
-            ActivityLog.shared.info("Devices", "Nyko Wireless Core (1949:0402): axes 4 and 5 are the right stick, decoded bipolar")
+            ActivityLog.shared.info("Devices", "Nyko Wireless Core (1949:0402): corrected SDL row in use; right stick on slots 2/3, triggers on buttons 6/7")
         }
 
         sendStartupCommands(device, profile: profile, vendorID: info.vendorID, productID: info.productID)

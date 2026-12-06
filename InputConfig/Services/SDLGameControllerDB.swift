@@ -164,8 +164,10 @@ enum SDLGameControllerDB {
     static func layout(for elements: HIDDescriptorParser.SDLElements,
                        mapping row: Mapping) -> HIDExtendedLayout? {
         let mapping = completed(row, buttonCount: elements.buttons.count)
-        // Tier A (Nyko Wireless Core, 1949:0402): the "Manba One" row's
-        // "triggers" are this pad's right stick. Its trigger axes decode
+        // Tier A (Nyko Wireless Core, 1949:0402): the old "Manba One" row's
+        // "triggers" were this pad's right stick. The row is now the
+        // corrected Nyko row, so this is inert for it — but if a
+        // trigger-axis row ever applies again, its trigger axes decode
         // bipolar below, and the LT/RT mirror is skipped, so buttons 6
         // and 7 stop being held down at rest.
         let nykoWirelessCore = NykoWirelessCoreOverride.matches(mapping: mapping)

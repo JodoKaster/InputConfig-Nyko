@@ -3,14 +3,24 @@ import Foundation
 /// Tier A override for the Nyko Wireless Core in Android mode (Home + A).
 ///
 /// The pad reports as vendor 0x1949, product 0x0402, firmware 1.1.11,
-/// Bluetooth address 98:B6:E9:73:0B:FB, product name "Pro Controller".
-/// Those IDs match the SDL GameControllerDB "Manba One" row (GUID
+/// Bluetooth address 98:B6:E9:73:0B:FB, product name "Pro Controller" /
+/// "Wireless Core Controller". Those IDs used to match the SDL
+/// GameControllerDB "Manba One" row (GUID
 /// 0300000049190000020400001b010000), whose trigger entries are
-/// `lefttrigger:a5, righttrigger:a4` — so SDL puts the pad's right stick
+/// `lefttrigger:a5, righttrigger:a4` — so SDL put the pad's right stick
 /// on InputConfig slots 4 and 5, decoded unipolar (0 to 1, resting at
-/// 0.50), and the LT/RT mirror holds buttons 6 and 7 down at rest. The
-/// pad's real triggers are the unmapped axes that land on the extra
-/// slots 7 and 8, resting at -1.00 (a 0..1 trigger decoded bipolar).
+/// 0.50), and the LT/RT mirror held buttons 6 and 7 down at rest.
+///
+/// The row in SDLGameControllerDBData.swift for this GUID is now the
+/// corrected Nyko row (see AUDIT.md in ~/workspace/inputconfig-sdl-rebuild/):
+/// right stick on axis slots 2 and 3, triggers as buttons on slots 6 and 7.
+/// With that row the bipolar trigger-axis path in
+/// SDLGameControllerDB.layout() is inert — the row has no trigger axes —
+/// and this override is retained only as a guard: if a trigger-axis row
+/// ever applies to this pad again, slots 4 and 5 still decode bipolar
+/// and do not mirror-hold buttons 6 and 7. The `active` flag still opens
+/// the editor's "-" rows for axes 4 and 5 while the pad is connected;
+/// those slots carry no axis under the corrected row, so it is harmless.
 ///
 /// The earlier 057E:2009 guess (a Switch Pro clone) was wrong: the Nyko
 /// presents as 1949:0402, which is why no Switch Pro row ever matched
@@ -20,10 +30,11 @@ import Foundation
 /// row for these IDs carries version 0x011b. If the pad ever reports
 /// a second firmware, add a version check to `matches`.
 ///
-/// Scope: Tier A only. Slots 4 and 5 decode bipolar and lose their
-/// trigger behaviour for this pad; the real triggers on slots 7 and 8
-/// are left alone (their ranges are unconfirmed), and the editor still
-/// names 4 and 5 "Left trigger"/"Right trigger".
+/// Scope: Tier A only, retained as a guard after the corrected SDL row.
+/// If a trigger-axis row ever applies to this pad again, slots 4 and 5
+/// decode bipolar and lose their trigger behaviour; under the corrected
+/// row the triggers are buttons on slots 6 and 7, and the editor still
+/// names 4 and 5 "Left trigger"/"Right trigger" (cosmetic only).
 enum NykoWirelessCoreOverride {
 
     /// Vendor and product IDs, from the pad itself (Settings > Devices).
@@ -32,9 +43,6 @@ enum NykoWirelessCoreOverride {
 
     /// Firmware as reported on Luke's pad. Recorded, not matched on (see above).
     static let firmwareVersion = "1.1.11"
-
-    /// The slots that are the right stick on this pad, not triggers.
-    static let rightStickSlots: Set<Int> = [4, 5]
 
     static func matches(vendorID: Int32, productID: Int32) -> Bool {
         vendorID == Self.vendorID && productID == Self.productID
