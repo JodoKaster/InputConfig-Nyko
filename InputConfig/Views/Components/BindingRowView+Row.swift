@@ -70,22 +70,7 @@ extension BindingRowView {
         .contentShape(Rectangle())
         .debugExpandOptions($showAdvanced)
         .modifier(DebugToggleOptionsModifier(displayNumber: displayNumber, toggle: toggleOptions, adjustLive: { showDeadzoneCalibration = true }))
-        .sheet(isPresented: $showDeadzoneCalibration) {
-            DeadzoneCalibrationView(
-                axisIndex: binding.input.type == .stickRegion ? zoneRowAxis : binding.input.index,
-                deadzone: deadzoneCalibrationBinding,
-                outerDeadzone: outerDeadzoneBinding,
-                isInverted: binding.invertAxis ?? false,
-                onClose: { showDeadzoneCalibration = false },
-                slot: slot,
-                rowID: binding.id,
-                zonesKey: zonesSheetKey,
-                direction: binding.input.type == .axis ? binding.input.axisDirection : nil,
-                fullTravel: binding.fullTravel == true,
-                regionID: binding.input.type == .stickRegion ? binding.input.stickRegionID : nil
-            )
-            .glassBackground()
-        }
+        .sheet(isPresented: $showDeadzoneCalibration) { deadzoneCalibrationSheet }
         // The group's Regions section sends you back here.
         .modifier(RevealRowOnRequest(rowID: binding.id))
         .onReceive(NotificationCenter.default.publisher(
@@ -151,6 +136,25 @@ extension BindingRowView {
         clickPointToken = nil
         clickPointLeft = nil
         clickPointTarget = nil
+    }
+
+    // The deadzone calibration sheet, extracted so the type checker
+    // sees it on its own instead of inside the rowBody chain.
+    private var deadzoneCalibrationSheet: some View {
+        DeadzoneCalibrationView(
+            axisIndex: binding.input.type == .stickRegion ? zoneRowAxis : binding.input.index,
+            deadzone: deadzoneCalibrationBinding,
+            outerDeadzone: outerDeadzoneBinding,
+            isInverted: binding.invertAxis ?? false,
+            onClose: { showDeadzoneCalibration = false },
+            slot: slot,
+            rowID: binding.id,
+            zonesKey: zonesSheetKey,
+            direction: binding.input.type == .axis ? binding.input.axisDirection : nil,
+            fullTravel: binding.fullTravel == true,
+            regionID: binding.input.type == .stickRegion ? binding.input.stickRegionID : nil
+        )
+        .glassBackground()
     }
 
     // MARK: - Row body sections
